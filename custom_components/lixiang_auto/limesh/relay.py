@@ -38,10 +38,12 @@ def frame(value):
 
 
 def check_charge_history(history):
-    """Check only the sync boundary and data prefix. Relays can append metadata."""
-    if not isinstance(history, list) or history[-1:] != ["SYNC"]:
+    """Validate both gateway history shapes used by the route channels."""
+    if not isinstance(history, list) or not history:
         raise ValueError("Incomplete charging sync")
-    for row in history[:-1]:
+    # cnbj2d01 terminates with "SYNC"; cnhz2n01 sends only job-list rows.
+    rows = history[:-1] if history[-1] == "SYNC" else history
+    for row in rows:
         if not (isinstance(row, list) and len(row) >= 4
                 and isinstance(row[0], list) and len(row[0]) == 2
                 and isinstance(row[0][0], str)):
